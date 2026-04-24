@@ -1,0 +1,9 @@
+{
+  "name": "Component States Generator - 遍历生成组件所有状态",
+  "id": "component-states-generator",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "permissions": []
+}

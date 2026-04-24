@@ -1,0 +1,1108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Component States Generator</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --bg: #1e1e1e;
+        --surface: #252525;
+        --surface2: #2e2e2e;
+        --surface3: #383838;
+        --border: #3a3a3a;
+        --border2: #484848;
+        --accent: #18a0fb;
+        --accent-dim: #0f6baa;
+        --text: #e0e0e0;
+        --text-muted: #888;
+        --text-dim: #aaa;
+        --danger: #f24822;
+        --success: #1bc47d;
+        --radius: 6px;
+        --radius-sm: 4px;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+        font-size: 12px;
+        background: var(--bg);
+        color: var(--text);
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      /* ─── Header ─── */
+      .header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px 8px;
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+
+      .logo {
+        width: 24px;
+        height: 24px;
+        background: var(--accent);
+        border-radius: 5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 800;
+        color: #fff;
+        flex-shrink: 0;
+      }
+
+      .header-title {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .header-sub {
+        font-size: 10px;
+        color: var(--text-muted);
+        margin-top: 1px;
+      }
+
+      /* ─── Selection ─── */
+      .selection-area {
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+
+      .sel-empty {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--text-muted);
+        font-size: 11px;
+        padding: 4px 0;
+      }
+
+      .sel-comp {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .sel-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 5px;
+        background: var(--surface2);
+        border: 1px solid var(--border2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .sel-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .sel-name {
+        font-size: 12px;
+        font-weight: 600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .sel-meta {
+        font-size: 10px;
+        color: var(--text-muted);
+        margin-top: 1px;
+      }
+
+      .combo-pill {
+        background: var(--accent-dim);
+        color: var(--accent);
+        border-radius: 20px;
+        padding: 2px 8px;
+        font-size: 11px;
+        font-weight: 600;
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+
+      /* ─── Scrollable content ─── */
+      .content {
+        flex: 1;
+        overflow-y: auto;
+        padding: 0 0 8px;
+      }
+
+      .content::-webkit-scrollbar {
+        width: 4px;
+      }
+      .content::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .content::-webkit-scrollbar-thumb {
+        background: var(--border2);
+        border-radius: 2px;
+      }
+
+      /* ─── Section header ─── */
+      .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 12px 4px;
+      }
+
+      .section-title {
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-muted);
+      }
+
+      .select-all-btn {
+        font-size: 10px;
+        color: var(--accent);
+        cursor: pointer;
+        background: none;
+        border: none;
+        padding: 0;
+      }
+      .select-all-btn:hover {
+        text-decoration: underline;
+      }
+
+      /* ─── Property rows ─── */
+      .prop-list {
+        padding: 0 12px;
+      }
+
+      .prop-row {
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        margin-bottom: 5px;
+        overflow: hidden;
+        transition: border-color 0.15s;
+      }
+
+      .prop-row.enabled {
+        border-color: var(--border2);
+      }
+
+      .prop-header {
+        display: flex;
+        align-items: center;
+        padding: 7px 10px;
+        cursor: pointer;
+        user-select: none;
+        gap: 8px;
+        background: var(--surface);
+      }
+
+      .prop-header:hover {
+        background: var(--surface2);
+      }
+
+      /* Toggle switch (small) */
+      .prop-toggle {
+        position: relative;
+        width: 26px;
+        height: 14px;
+        flex-shrink: 0;
+      }
+      .prop-toggle input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+        position: absolute;
+      }
+      .prop-toggle-slider {
+        position: absolute;
+        inset: 0;
+        background: var(--border2);
+        border-radius: 7px;
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      .prop-toggle-slider::before {
+        content: "";
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        left: 2px;
+        top: 2px;
+        background: #fff;
+        border-radius: 50%;
+        transition: transform 0.15s;
+      }
+      .prop-toggle input:checked + .prop-toggle-slider {
+        background: var(--accent);
+      }
+      .prop-toggle input:checked + .prop-toggle-slider::before {
+        transform: translateX(12px);
+      }
+
+      .prop-name {
+        flex: 1;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .prop-row:not(.enabled) .prop-name {
+        color: var(--text-muted);
+      }
+
+      .prop-badge {
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        padding: 1px 5px;
+        border-radius: 3px;
+        flex-shrink: 0;
+        text-transform: uppercase;
+      }
+      .badge-variant {
+        background: #2d4161;
+        color: #7ab3f5;
+      }
+      .badge-bool {
+        background: #2d3d2d;
+        color: #7bd47a;
+      }
+      .badge-text {
+        background: #3d3325;
+        color: #d4b07a;
+      }
+
+      .prop-values-count {
+        font-size: 10px;
+        color: var(--text-muted);
+        flex-shrink: 0;
+      }
+
+      .chevron {
+        width: 14px;
+        height: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+        flex-shrink: 0;
+        transition: transform 0.15s;
+      }
+
+      .prop-row.open .chevron {
+        transform: rotate(90deg);
+      }
+
+      /* Value chips area */
+      .prop-values {
+        display: none;
+        padding: 0 10px 8px;
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+      }
+
+      .prop-row.open .prop-values {
+        display: block;
+      }
+
+      .values-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding-top: 8px;
+      }
+
+      .value-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 8px;
+        border-radius: 4px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        font-size: 11px;
+        color: var(--text-dim);
+        cursor: pointer;
+        transition: all 0.1s;
+        user-select: none;
+      }
+
+      .value-chip:hover {
+        border-color: var(--border2);
+        color: var(--text);
+      }
+
+      .value-chip.selected {
+        background: #1a3a5c;
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .values-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        padding-top: 6px;
+        border-top: 1px solid var(--border);
+        margin-top: 6px;
+      }
+
+      .values-action-btn {
+        font-size: 10px;
+        color: var(--text-muted);
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+      }
+      .values-action-btn:hover {
+        color: var(--text);
+      }
+
+      /* ─── No variants ─── */
+      .no-variants {
+        padding: 12px;
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 11px;
+      }
+
+      /* ─── Settings ─── */
+      .settings-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        padding: 0 12px;
+        margin-bottom: 8px;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+      .field-label {
+        font-size: 10px;
+        color: var(--text-muted);
+      }
+
+      .input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      input[type="number"],
+      input[type="text"] {
+        height: 28px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        color: var(--text);
+        font-size: 12px;
+        padding: 0 8px;
+        width: 100%;
+        outline: none;
+        -moz-appearance: textfield;
+      }
+      input[type="number"]::-webkit-inner-spin-button,
+      input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+      }
+      input[type="number"]:focus,
+      input[type="text"]:focus {
+        border-color: var(--accent);
+      }
+
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 4px 12px;
+      }
+      .toggle-label {
+        font-size: 11px;
+        color: var(--text-dim);
+      }
+
+      .toggle {
+        position: relative;
+        width: 28px;
+        height: 16px;
+        flex-shrink: 0;
+      }
+      .toggle input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+        position: absolute;
+      }
+      .toggle-slider {
+        position: absolute;
+        inset: 0;
+        background: var(--border2);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      .toggle-slider::before {
+        content: "";
+        position: absolute;
+        width: 11px;
+        height: 11px;
+        left: 2.5px;
+        top: 2.5px;
+        background: #fff;
+        border-radius: 50%;
+        transition: transform 0.15s;
+      }
+      .toggle input:checked + .toggle-slider {
+        background: var(--accent);
+      }
+      .toggle input:checked + .toggle-slider::before {
+        transform: translateX(12px);
+      }
+
+      #frame-name-wrap {
+        display: none;
+        padding: 0 12px 6px;
+      }
+      #frame-name-wrap.visible {
+        display: block;
+      }
+      #frame-name-wrap input {
+        width: 100%;
+      }
+
+      /* ─── Footer ─── */
+      .footer {
+        padding: 8px 12px 10px;
+        border-top: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+
+      .combo-summary {
+        font-size: 11px;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+        text-align: center;
+      }
+
+      .combo-summary strong {
+        color: var(--accent);
+      }
+
+      .btn-generate {
+        width: 100%;
+        height: 34px;
+        background: var(--accent);
+        border: none;
+        border-radius: var(--radius);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition:
+          background 0.15s,
+          opacity 0.15s;
+      }
+      .btn-generate:hover:not(:disabled) {
+        background: #0d8de0;
+      }
+      .btn-generate:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+
+      .spinner {
+        width: 13px;
+        height: 13px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+        display: none;
+      }
+      .btn-generate.loading .spinner {
+        display: block;
+      }
+      .btn-generate.loading .btn-label {
+        display: none;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* ─── Toast ─── */
+      .toast {
+        position: fixed;
+        bottom: 10px;
+        left: 10px;
+        right: 10px;
+        padding: 8px 12px;
+        border-radius: var(--radius);
+        font-size: 11px;
+        font-weight: 500;
+        opacity: 0;
+        transform: translateY(6px);
+        transition:
+          opacity 0.2s,
+          transform 0.2s;
+        pointer-events: none;
+        z-index: 999;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .toast.success {
+        background: #163d2a;
+        border: 1px solid var(--success);
+        color: var(--success);
+      }
+      .toast.error {
+        background: #3d1616;
+        border: 1px solid var(--danger);
+        color: var(--danger);
+      }
+
+      .divider {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 6px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Header -->
+    <div class="header">
+      <div class="logo">I</div>
+      <div>
+        <div class="header-title">Component States Generator</div>
+        <div class="header-sub">遍历生成组件所有状态</div>
+      </div>
+    </div>
+
+    <!-- Selection -->
+    <div class="selection-area" id="selection-area">
+      <div class="sel-empty" id="sel-empty">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <rect
+            x="1.5"
+            y="1.5"
+            width="4"
+            height="4"
+            rx="0.8"
+            stroke="#666"
+            stroke-width="1.2"
+          />
+          <rect
+            x="8.5"
+            y="1.5"
+            width="4"
+            height="4"
+            rx="0.8"
+            stroke="#666"
+            stroke-width="1.2"
+          />
+          <rect
+            x="1.5"
+            y="8.5"
+            width="4"
+            height="4"
+            rx="0.8"
+            stroke="#666"
+            stroke-width="1.2"
+          />
+          <rect
+            x="8.5"
+            y="8.5"
+            width="4"
+            height="4"
+            rx="0.8"
+            stroke="#666"
+            stroke-width="1.2"
+          />
+        </svg>
+        Select a Component Set on canvas
+      </div>
+      <div class="sel-comp" id="sel-comp" style="display: none">
+        <div class="sel-icon">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path
+              d="M7 1.5L12.5 7L7 12.5L1.5 7L7 1.5Z"
+              stroke="#18a0fb"
+              stroke-width="1.4"
+              fill="none"
+            />
+          </svg>
+        </div>
+        <div class="sel-info">
+          <div class="sel-name" id="sel-name">—</div>
+          <div class="sel-meta" id="sel-meta">—</div>
+        </div>
+        <div class="combo-pill" id="combo-pill">0</div>
+      </div>
+    </div>
+
+    <!-- Scrollable content -->
+    <div class="content" id="content">
+      <!-- Properties -->
+      <div id="props-container" style="display: none">
+        <div class="section-header">
+          <span class="section-title">Variant Properties</span>
+          <button class="select-all-btn" id="select-all-btn">All On</button>
+        </div>
+        <div class="prop-list" id="prop-list"></div>
+      </div>
+
+      <div id="no-props" style="display: none">
+        <div class="no-variants">This component has no variant properties.</div>
+      </div>
+
+      <hr class="divider" style="margin: 2px 0 6px" />
+
+      <!-- Settings -->
+      <div class="section-header" style="padding-top: 4px">
+        <span class="section-title">Layout</span>
+      </div>
+      <div class="settings-grid">
+        <div class="field">
+          <span class="field-label">Column gap</span>
+          <input type="number" id="col-gap" value="16" min="0" />
+        </div>
+        <div class="field">
+          <span class="field-label">Row gap</span>
+          <input type="number" id="row-gap" value="16" min="0" />
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <span class="toggle-label">Wrap in frame</span>
+        <label class="toggle">
+          <input type="checkbox" id="place-in-frame" checked />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div id="frame-name-wrap">
+        <input
+          type="text"
+          id="frame-name"
+          value="Instances"
+          placeholder="Frame name"
+        />
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <div class="combo-summary" id="combo-summary" style="display: none">
+        Will generate <strong id="combo-count">0</strong> instances
+        <span id="combo-detail" style="color: var(--text-muted)"></span>
+      </div>
+      <button class="btn-generate" id="generate-btn" disabled>
+        <div class="spinner"></div>
+        <span class="btn-label" id="btn-label">Select a component first</span>
+      </button>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      let currentComponent = null;
+      // propStates: { [key]: { enabled: bool, selectedValues: Set } }
+      let propStates = {};
+
+      // Init
+      parent.postMessage({ pluginMessage: { type: "get-selection" } }, "*");
+
+      // Frame name toggle
+      const placeInFrameEl = document.getElementById("place-in-frame");
+      const frameNameWrap = document.getElementById("frame-name-wrap");
+      placeInFrameEl.addEventListener("change", () => {
+        frameNameWrap.classList.toggle("visible", placeInFrameEl.checked);
+      });
+
+      // Messages from plugin
+      window.onmessage = (e) => {
+        const msg = e.data.pluginMessage;
+        if (!msg) return;
+        if (msg.type === "selection-update") {
+          currentComponent = msg.component;
+          renderSelection();
+        } else if (msg.type === "generating") {
+          const btn = document.getElementById("generate-btn");
+          btn.classList.toggle("loading", msg.status);
+          btn.disabled = msg.status || !currentComponent;
+        } else if (msg.type === "done") {
+          showToast(
+            `Generated ${msg.count} instance${msg.count !== 1 ? "s" : ""}`,
+            "success",
+          );
+        } else if (msg.type === "error") {
+          showToast(msg.message || "Error", "error");
+        }
+      };
+
+      function renderSelection() {
+        const selEmpty = document.getElementById("sel-empty");
+        const selComp = document.getElementById("sel-comp");
+        const propsContainer = document.getElementById("props-container");
+        const noProps = document.getElementById("no-props");
+        const btn = document.getElementById("generate-btn");
+        const btnLabel = document.getElementById("btn-label");
+
+        if (!currentComponent) {
+          selEmpty.style.display = "flex";
+          selComp.style.display = "none";
+          propsContainer.style.display = "none";
+          noProps.style.display = "none";
+          btn.disabled = true;
+          btnLabel.textContent = "Select a component first";
+          document.getElementById("combo-summary").style.display = "none";
+          document.getElementById("combo-pill").textContent = "0";
+          return;
+        }
+
+        selEmpty.style.display = "none";
+        selComp.style.display = "flex";
+
+        document.getElementById("sel-name").textContent = currentComponent.name;
+
+        const variantProps = (currentComponent.properties || []).filter(
+          (p) => p.type === "VARIANT" || p.type === "BOOLEAN",
+        );
+
+        if (currentComponent.type === "COMPONENT_SET") {
+          document.getElementById("sel-meta").textContent =
+            `${currentComponent.variantCount} variants · ${variantProps.length} properties`;
+        } else {
+          document.getElementById("sel-meta").textContent = "Single component";
+        }
+
+        // Init propStates for new component
+        initPropStates();
+
+        if (variantProps.length === 0) {
+          propsContainer.style.display = "none";
+          noProps.style.display = "block";
+        } else {
+          propsContainer.style.display = "block";
+          noProps.style.display = "none";
+          renderPropList();
+        }
+
+        btn.disabled = false;
+        updateCombinationCount();
+      }
+
+      function initPropStates() {
+        propStates = {};
+        if (!currentComponent || !currentComponent.properties) return;
+        for (const prop of currentComponent.properties) {
+          if (prop.type !== "VARIANT" && prop.type !== "BOOLEAN") continue;
+          propStates[prop.key] = {
+            enabled: true,
+            selectedValues: new Set(prop.values),
+            open: false,
+          };
+        }
+      }
+
+      function renderPropList() {
+        const list = document.getElementById("prop-list");
+        list.innerHTML = "";
+
+        const variantProps = currentComponent.properties.filter(
+          (p) => p.type === "VARIANT" || p.type === "BOOLEAN",
+        );
+
+        for (const prop of variantProps) {
+          const state = propStates[prop.key];
+          const row = document.createElement("div");
+          row.className = `prop-row${state.enabled ? " enabled" : ""}${state.open ? " open" : ""}`;
+          row.dataset.key = prop.key;
+
+          const selectedCount = state.selectedValues.size;
+          const totalCount = prop.values.length;
+          const badgeClass =
+            prop.type === "BOOLEAN" ? "badge-bool" : "badge-variant";
+          const badgeText = prop.type === "BOOLEAN" ? "B" : "V";
+
+          row.innerHTML = `
+      <div class="prop-header">
+        <label class="prop-toggle" onclick="event.stopPropagation()">
+          <input type="checkbox" ${state.enabled ? "checked" : ""} data-key="${esc(prop.key)}" class="prop-toggle-input" />
+          <span class="prop-toggle-slider"></span>
+        </label>
+        <span class="prop-name" title="${esc(prop.name)}">${esc(prop.name)}</span>
+        <span class="prop-badge ${badgeClass}">${badgeText}</span>
+        <span class="prop-values-count">${selectedCount}/${totalCount}</span>
+        <span class="chevron">
+          <svg width="6" height="10" viewBox="0 0 6 10" fill="none">
+            <path d="M1 1l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </div>
+      <div class="prop-values">
+        <div class="values-grid">
+          ${prop.values
+            .map(
+              (v) => `
+            <div class="value-chip ${state.selectedValues.has(v) ? "selected" : ""}"
+                 data-key="${esc(prop.key)}" data-value="${esc(v)}">${esc(v)}</div>
+          `,
+            )
+            .join("")}
+        </div>
+        <div class="values-actions">
+          <button class="values-action-btn" data-action="none" data-key="${esc(prop.key)}">None</button>
+          <button class="values-action-btn" data-action="all" data-key="${esc(prop.key)}">All</button>
+        </div>
+      </div>
+    `;
+
+          list.appendChild(row);
+        }
+
+        // Header expand/collapse
+        list.querySelectorAll(".prop-header").forEach((header) => {
+          header.addEventListener("click", (e) => {
+            if (e.target.closest(".prop-toggle")) return;
+            const row = header.closest(".prop-row");
+            const key = row.dataset.key;
+            propStates[key].open = !propStates[key].open;
+            row.classList.toggle("open", propStates[key].open);
+          });
+        });
+
+        // Toggle enable/disable
+        list.querySelectorAll(".prop-toggle-input").forEach((inp) => {
+          inp.addEventListener("change", (e) => {
+            const key = e.target.dataset.key;
+            propStates[key].enabled = e.target.checked;
+            const row = inp.closest(".prop-row");
+            row.classList.toggle("enabled", e.target.checked);
+            updateCombinationCount();
+          });
+        });
+
+        // Value chip toggle
+        list.querySelectorAll(".value-chip").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            const key = chip.dataset.key;
+            const val = chip.dataset.value;
+            const state = propStates[key];
+            if (state.selectedValues.has(val)) {
+              if (state.selectedValues.size > 1) {
+                // keep at least 1
+                state.selectedValues.delete(val);
+                chip.classList.remove("selected");
+              }
+            } else {
+              state.selectedValues.add(val);
+              chip.classList.add("selected");
+            }
+            updateValueCount(key);
+            updateCombinationCount();
+          });
+        });
+
+        // All/None buttons
+        list.querySelectorAll(".values-action-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const key = btn.dataset.key;
+            const action = btn.dataset.action;
+            const state = propStates[key];
+            const prop = currentComponent.properties.find((p) => p.key === key);
+
+            if (action === "all") {
+              state.selectedValues = new Set(prop.values);
+            } else {
+              state.selectedValues = new Set([prop.values[0]]); // keep at least one
+            }
+
+            // Re-render chips for this prop
+            const row = list.querySelector(`.prop-row[data-key="${esc(key)}"]`);
+            row.querySelectorAll(".value-chip").forEach((chip) => {
+              chip.classList.toggle(
+                "selected",
+                state.selectedValues.has(chip.dataset.value),
+              );
+            });
+            updateValueCount(key);
+            updateCombinationCount();
+          });
+        });
+
+        // Select all toggle
+        const selectAllBtn = document.getElementById("select-all-btn");
+        selectAllBtn.addEventListener("click", () => {
+          const allEnabled = variantProps.every(
+            (p) => propStates[p.key].enabled,
+          );
+          for (const prop of variantProps) {
+            propStates[prop.key].enabled = !allEnabled;
+          }
+          renderPropList();
+          updateCombinationCount();
+        });
+      }
+
+      function updateValueCount(key) {
+        const list = document.getElementById("prop-list");
+        const row = list.querySelector(
+          `.prop-row[data-key="${CSS.escape(key)}"]`,
+        );
+        if (!row) return;
+        const prop = currentComponent.properties.find((p) => p.key === key);
+        const state = propStates[key];
+        const el = row.querySelector(".prop-values-count");
+        if (el)
+          el.textContent = `${state.selectedValues.size}/${prop.values.length}`;
+      }
+
+      function calcCombinations() {
+        if (!currentComponent) return 0;
+        if (currentComponent.type === "COMPONENT") return 1;
+
+        const variantProps = (currentComponent.properties || []).filter(
+          (p) => p.type === "VARIANT" || p.type === "BOOLEAN",
+        );
+        if (variantProps.length === 0)
+          return currentComponent.variantCount || 0;
+
+        const enabledProps = variantProps.filter(
+          (p) => propStates[p.key] && propStates[p.key].enabled,
+        );
+        if (enabledProps.length === 0)
+          return currentComponent.variantCount || 0;
+
+        let total = 1;
+        for (const prop of enabledProps) {
+          const state = propStates[prop.key];
+          total *= state.selectedValues.size;
+        }
+        return total;
+      }
+
+      function updateCombinationCount() {
+        const count = calcCombinations();
+        document.getElementById("combo-pill").textContent = count;
+
+        const summary = document.getElementById("combo-summary");
+        const countEl = document.getElementById("combo-count");
+
+        if (currentComponent) {
+          summary.style.display = "block";
+          countEl.textContent = count;
+
+          const enabledProps = (currentComponent.properties || []).filter(
+            (p) =>
+              (p.type === "VARIANT" || p.type === "BOOLEAN") &&
+              propStates[p.key] &&
+              propStates[p.key].enabled,
+          );
+
+          if (enabledProps.length > 0) {
+            const parts = enabledProps.map(
+              (p) => `${propStates[p.key].selectedValues.size} ${p.name}`,
+            );
+            document.getElementById("combo-detail").textContent =
+              ` (${parts.join(" × ")})`;
+          } else {
+            document.getElementById("combo-detail").textContent = "";
+          }
+        } else {
+          summary.style.display = "none";
+        }
+
+        const btn = document.getElementById("generate-btn");
+        const btnLabel = document.getElementById("btn-label");
+        if (currentComponent) {
+          btn.disabled = count === 0;
+          btnLabel.textContent =
+            count > 0
+              ? `Generate ${count} Instance${count !== 1 ? "s" : ""}`
+              : "No combinations selected";
+        }
+      }
+
+      // Generate
+      document.getElementById("generate-btn").addEventListener("click", () => {
+        if (!currentComponent) return;
+
+        const enabledProps = {};
+        for (const [key, state] of Object.entries(propStates)) {
+          if (state.enabled) {
+            enabledProps[key] = Array.from(state.selectedValues);
+          }
+        }
+
+        parent.postMessage(
+          {
+            pluginMessage: {
+              type: "generate",
+              componentId: currentComponent.id,
+              componentType: currentComponent.type,
+              enabledProps,
+              colGap: Math.max(
+                0,
+                parseInt(document.getElementById("col-gap").value) || 0,
+              ),
+              rowGap: Math.max(
+                0,
+                parseInt(document.getElementById("row-gap").value) || 0,
+              ),
+              placeInFrame: document.getElementById("place-in-frame").checked,
+              frameName:
+                document.getElementById("frame-name").value || "Instances",
+            },
+          },
+          "*",
+        );
+      });
+
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function showToast(msg, type = "success") {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.className = `toast ${type} show`;
+        setTimeout(() => t.classList.remove("show"), 3000);
+      }
+    </script>
+  </body>
+</html>
